@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Retail Billing System</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 20px auto; }
+        input, button { padding: 8px; margin: 5px 0; width: 100%; }
+        h2 { margin-top: 30px; }
+        .item { border-bottom: 1px solid #ccc; padding: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>Retail Billing System</h1>
+
+    <h2>Add Product</h2>
+    <input type="text" id="name" placeholder="Product Name">
+    <input type="text" id="category" placeholder="Category">
+    <input type="number" id="price" placeholder="Price">
+    <input type="number" id="tax" placeholder="Tax (%)">
+    <input type="number" id="quantity" placeholder="Quantity">
+    <button onclick="addProduct()">Add Product</button>
+
+    <h2>Generate Bill</h2>
+    <textarea id="billItems" placeholder='Enter items as JSON: [{"name":"Milk","quantity":2}]' rows="5"></textarea>
+    <button onclick="generateBill()">Generate Bill</button>
+
+    <h2>Output</h2>
+    <pre id="output"></pre>
+
+    <script>
+        const backendURL = 'http://localhost:5000/api';
+
+        async function addProduct() {
+            const data = {
+                name: document.getElementById('name').value,
+                category: document.getElementById('category').value,
+                price: Number(document.getElementById('price').value),
+                tax: Number(document.getElementById('tax').value),
+                quantity: Number(document.getElementById('quantity').value)
+            };
+
+            try {
+                const res = await fetch(`${backendURL}/products`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                document.getElementById('output').textContent = 'Product Added:\n' + JSON.stringify(result, null, 2);
+            } catch (err) {
+                document.getElementById('output').textContent = 'Error:\n' + err;
+            }
+        }
+
+        async function generateBill() {
+            const itemsJSON = document.getElementById('billItems').value;
+            try {
+                const items = JSON.parse(itemsJSON);
+                const res = await fetch(`${backendURL}/bill`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ items })
+                });
+                const result = await res.json();
+                document.getElementById('output').textContent = 'Bill:\n' + JSON.stringify(result, null, 2);
+            } catch (err) {
+                document.getElementById('output').textContent = 'Error:\n' + err;
+            }
+        }
+    </script>
+</body>
+</html>
